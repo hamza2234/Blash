@@ -44,6 +44,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -172,6 +173,7 @@ fun BottomBarSettingsContent(accountViewModel: AccountViewModel) {
 
     val pinned = state.pinned
     val pinnedKeys = remember(pinned) { state.pinnedKeys() }
+    val showBottomBar by accountViewModel.account.settings.syncedSettings.navigation.showBottomBar.collectAsStateWithLifecycle()
 
     val expandedCategories = rememberExpandedKeys<StringResource>()
     val expandedItems = rememberExpandedKeys<NavBarItem>()
@@ -183,6 +185,33 @@ fun BottomBarSettingsContent(accountViewModel: AccountViewModel) {
                 .verticalScroll(rememberScrollState()),
     ) {
         Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable { accountViewModel.account.changeShowBottomBar(!showBottomBar) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "إظهار الشريط السفلي",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "أخفِه لمشاهدة الريلز بملء الشاشة",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = showBottomBar,
+                onCheckedChange = { accountViewModel.account.changeShowBottomBar(it) },
+            )
+        }
 
         // --- The editable bar: a real preview you drag to reorder and tap ✕ to remove from. ---
         EditableBarCard(state, pinned, accountViewModel)

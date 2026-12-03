@@ -63,6 +63,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +76,7 @@ import com.vitorpamplona.amethyst.commons.ui.note.LikeReaction
 import com.vitorpamplona.amethyst.commons.ui.note.ObserveLikeIcon
 import com.vitorpamplona.amethyst.commons.ui.note.ReplyReaction
 import com.vitorpamplona.amethyst.commons.ui.note.ShareReaction
+import com.vitorpamplona.amethyst.commons.ui.platform.LocalAppPlatform
 import com.vitorpamplona.amethyst.commons.ui.playback.composable.MediaControllerState
 import com.vitorpamplona.amethyst.commons.viewmodels.AccountViewModel
 import com.vitorpamplona.quartz.nip71Video.VideoEvent
@@ -92,23 +94,45 @@ fun ShortsFeedLoaded(
     listState: LazyListState,
     accountViewModel: AccountViewModel,
     nav: INav,
+    filter: ReelFilter = ReelFilter.Global,
+    bottomInset: Dp = 0.dp,
 ) {
     val items by loaded.feed.collectAsStateWithLifecycle()
     val snap = rememberSnapFlingBehavior(lazyListState = listState)
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
-        state = listState,
-        flingBehavior = snap,
-    ) {
-        itemsIndexed(
-            items.list,
-            key = { _, item -> item.idHex },
-            contentType = { _, item -> item.event?.kind ?: -1 },
-        ) { _, item ->
-            if (item.event is VideoEvent) {
-                BalashReelPage(item, accountViewModel, nav)
+    val all = items.list
+    val visible =
+        remember(all, filter) {
+            when (filter) {
+                ReelFilter.Global -> all
+                ReelFilter.Following -> all.filter { item -> item.author?.let { accountViewModel.account.isFollowing(it) } == true }
+                ReelFilter.Local -> all.filter { item -> item.event?.tags?.any { it.firstOrNull() == "g" || it.firstOrNull() == "geo" } == true }
             }
+        }
+
+    Box(Modifier.fillMaxSize().background(Color.Black).padding(bottom = bottomInset)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            flingBehavior = snap,
+        ) {
+            itemsIndexed(
+                visible,
+                key = { _, item -> item.idHex },
+                contentType = { _, item -> item.event?.kind ?: -1 },
+            ) { _, item ->
+                if (item.event is VideoEvent) {
+                    BalashReelPage(item, accountViewModel, nav)
+                }
+            }
+        }
+
+        if (visible.isEmpty()) {
+            Text(
+                text = "لا توجد ريلز في هذا الفلتر",
+                color = Color.White.copy(alpha = 0.75f),
+                modifier = Modifier.align(Alignment.Center),
+            )
         }
     }
 }
@@ -123,6 +147,7 @@ private fun LazyItemScope.BalashReelPage(
     val backgroundColor = remember(note) { mutableStateOf(Color.Black) }
     val offer = remember(note.idHex) { offerFor(note) }
     val scope = rememberCoroutineScope()
+    val speak = LocalAppPlatform.current.rememberSpeaker()
 
     var controller by remember { mutableStateOf<MediaControllerState?>(null) }
     var isPaused by remember { mutableStateOf(false) }
@@ -207,13 +232,33 @@ private fun LazyItemScope.BalashReelPage(
             )
             val caption = event.title() ?: note.event?.content?.ifBlank { null }
             if (!caption.isNullOrBlank()) {
+                var expanded by remember(note.idHex) { mutableStateOf(false) }
                 Text(
                     text = caption,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = Color.White.copy(alpha = 0.92f),
                     fontSize = 14.sp,
-                    maxLines = 2,
+                    maxLines = if (expanded) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable { expanded = !expanded },
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (expanded) "أقل" else "المزيد",
+                        color = BalashEmerald,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { speak(caption) }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            symbol = MaterialSymbols.AutoMirrored.VolumeUp,
+                            contentDescription = "قراءة الوصف",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
         }
 

@@ -59,6 +59,7 @@ import com.vitorpamplona.amethyst.commons.viewmodels.AccountViewModel
 import com.vitorpamplona.amethyst.debugState
 import com.vitorpamplona.amethyst.favorites.FavoriteAppLauncher
 import com.vitorpamplona.amethyst.isDebug
+import com.vitorpamplona.amethyst.service.tts.TextToSpeechHelper
 import com.vitorpamplona.amethyst.napplet.NappletBrokerService
 import com.vitorpamplona.amethyst.napplet.NappletLauncher
 import com.vitorpamplona.amethyst.napplet.NappletWebViewProfiles
@@ -103,6 +104,14 @@ import com.vitorpamplona.amethyst.ui.screen.loggedOff.legal.TermsGate as FlavorT
 
 /** Android's [AppPlatform]: the app's own shell pieces, camera scanner, app launcher and icon caches. */
 object AndroidAppPlatform : AppPlatform {
+    @Composable
+    override fun rememberSpeaker(): (String) -> Unit {
+        val context = LocalContext.current
+        return remember(context) {
+            { text -> TextToSpeechHelper.getInstance(context).speak(text) }
+        }
+    }
+
     override val isCastingAvailable: Boolean get() = BuildConfig.IS_CASTING_AVAILABLE
 
     // The deck works on any window wide enough for it (tablets, Chromebooks); tabs and windows are desktop's for now.

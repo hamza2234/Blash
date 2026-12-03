@@ -120,6 +120,10 @@ interface AppPlatform {
     /** Dumps the app's runtime state (memory, caches, subscriptions) to the log, for the logo's debug tap. */
     fun logDebugState() {}
 
+    /** Reads [text] aloud; no-op where the platform has no speech engine. */
+    @Composable
+    fun rememberSpeaker(): (String) -> Unit = {}
+
     /** Whether a first login must accept the terms of use (the Play Store build). */
     val requiresTermsAcceptance: Boolean get() = false
 

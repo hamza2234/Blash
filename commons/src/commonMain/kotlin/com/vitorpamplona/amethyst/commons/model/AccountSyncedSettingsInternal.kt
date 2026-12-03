@@ -254,6 +254,8 @@ class AccountNavigationPreferencesInternal(
     // blob down with it, so unknown names are dropped on read instead (the same
     // approach AccountPoWPreferencesInternal.enabledCategories takes).
     var hiddenDrawerItems: List<String> = emptyList(),
+    // Balash: whether the floating bottom bar is pinned. Defaulted so older blobs decode.
+    var showBottomBar: Boolean = true,
 )
 
 @Serializable

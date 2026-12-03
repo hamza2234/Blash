@@ -105,6 +105,9 @@ fun AppBottomBar(
     // the drawer keep it, even though the drawer ones still show a back arrow.
     if (!nav.showsBottomBar()) return
 
+    val showBottomBar by accountViewModel.account.settings.syncedSettings.navigation.showBottomBar.collectAsStateWithLifecycle()
+    if (!showBottomBar) return
+
     val items by accountViewModel.account.settings.syncedSettings.navigation.bottomBarItems
         .collectAsStateWithLifecycle()
     if (items.isEmpty()) {

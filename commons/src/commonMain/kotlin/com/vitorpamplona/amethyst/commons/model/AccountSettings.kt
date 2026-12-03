@@ -550,6 +550,15 @@ class AccountSettings(
         return false
     }
 
+    fun changeShowBottomBar(show: Boolean): Boolean {
+        if (syncedSettings.navigation.showBottomBar.value != show) {
+            syncedSettings.navigation.showBottomBar.tryEmit(show)
+            saveAccountSettings()
+            return true
+        }
+        return false
+    }
+
     fun changeHiddenDrawerItems(newItems: Set<NavBarItem>): Boolean {
         // Sanitize on the way in as well as on the way out: a caller must never be able to persist
         // Settings as hidden, which would leave no route back to the screen that hides rows.

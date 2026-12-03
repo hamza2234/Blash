@@ -97,8 +97,8 @@ import com.vitorpamplona.amethyst.commons.ui.tor.ConnectTorDialog
 import com.vitorpamplona.amethyst.commons.icons.symbols.Icon as SymbolIcon
 
 /** The two ends of the logo's gradient: the logged-off screens glow in them. */
-val AmethystPurple = Color(0xFF652D80)
-val AmethystBlue = Color(0xFF2598CF)
+val AmethystPurple = Color(0xFF00C896)
+val AmethystBlue = Color(0xFF0E7C66)
 
 /** Below this width the brand sits above the form; from it, the two share the window side by side. */
 private val TwoPaneMinWidth = 840.dp
@@ -272,19 +272,21 @@ private fun BrandMark(
     large: Boolean,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(
-            imageVector = CustomHashTagIcons.Amethyst,
-            // The name beside it already says it: a screen reader would read it twice.
-            contentDescription = null,
-            modifier = Modifier.size(logoSize),
-            contentScale = ContentScale.Inside,
-        )
+        BalashLogo(Modifier.size(logoSize))
         Spacer(Modifier.height(if (large) 24.dp else 12.dp))
         Text(
             text = stringRes(Res.string.app_name),
             style = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
+        if (large) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "عروض حقيقية قريبة منك",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -292,13 +294,7 @@ private fun BrandMark(
 @Composable
 private fun CompactBrandMark() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            imageVector = CustomHashTagIcons.Amethyst,
-            // The name beside it already says it: a screen reader would read it twice.
-            contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            contentScale = ContentScale.Inside,
-        )
+        BalashLogo(Modifier.size(40.dp))
         Spacer(Modifier.width(12.dp))
         Text(
             text = stringRes(Res.string.app_name),

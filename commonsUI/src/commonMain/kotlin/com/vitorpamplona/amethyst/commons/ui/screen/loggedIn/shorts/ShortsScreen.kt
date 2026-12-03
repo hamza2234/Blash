@@ -23,6 +23,10 @@ package com.vitorpamplona.amethyst.commons.ui.screen.loggedIn.shorts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vitorpamplona.amethyst.commons.feeds.FeedContentState
 import com.vitorpamplona.amethyst.commons.model.navigation.Route
@@ -32,6 +36,7 @@ import com.vitorpamplona.amethyst.commons.ui.feeds.SaveableFeedContentState
 import com.vitorpamplona.amethyst.commons.ui.feeds.ScrollStateKeys
 import com.vitorpamplona.amethyst.commons.ui.feeds.WatchLifecycleAndUpdateModel
 import com.vitorpamplona.amethyst.commons.ui.layouts.DisappearingScaffold
+import com.vitorpamplona.amethyst.commons.ui.navigation.bottombars.AppBottomBarHeight
 import com.vitorpamplona.amethyst.commons.ui.navigation.bottombars.FabBottomBarPadded
 import com.vitorpamplona.amethyst.commons.ui.navigation.navs.INav
 import com.vitorpamplona.amethyst.commons.ui.platform.AppBottomBar
@@ -66,10 +71,13 @@ fun ShortsScreen(
     WatchAccountForShortsScreen(videoFeedState = shortsFeedContentState, accountViewModel = accountViewModel)
     ShortsFilterAssemblerSubscription(accountViewModel)
 
+    val showBottomBar by accountViewModel.account.settings.syncedSettings.navigation.showBottomBar.collectAsStateWithLifecycle()
+    var reelFilter by rememberSaveable { mutableStateOf(ReelFilter.Global) }
+
     DisappearingScaffold(
         isInvertedLayout = false,
         topBar = {
-            ShortsTopBar(accountViewModel, nav)
+            ShortsTopBar(accountViewModel, nav, reelFilter) { reelFilter = it }
         },
         bottomBar = {
             AppBottomBar(Route.Shorts(), nav, accountViewModel) { route ->
@@ -101,6 +109,8 @@ fun ShortsScreen(
                             listState = listState,
                             accountViewModel = accountViewModel,
                             nav = nav,
+                            filter = reelFilter,
+                            bottomInset = if (showBottomBar) AppBottomBarHeight else 0.dp,
                         )
                     },
                 )

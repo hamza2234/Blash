@@ -92,6 +92,7 @@ class AccountSyncedSettings(
         AccountNavigationPreferences(
             MutableStateFlow(internalSettings.navigation.bottomBarItems),
             MutableStateFlow(DrawerItemVisibility.sanitize(navBarItemsFromNames(internalSettings.navigation.hiddenDrawerItems))),
+            MutableStateFlow(internalSettings.navigation.showBottomBar),
         )
 
     fun toInternal(mutedPublicChats: Set<String>): AccountSyncedSettingsInternal =
@@ -144,6 +145,7 @@ class AccountSyncedSettings(
                 AccountNavigationPreferencesInternal(
                     navigation.bottomBarItems.value,
                     navigation.hiddenDrawerItems.value.toNames(),
+                    navigation.showBottomBar.value,
                 ),
         )
 
@@ -261,6 +263,10 @@ class AccountSyncedSettings(
         if (navigation.hiddenDrawerItems.value != newHiddenDrawerItems) {
             navigation.hiddenDrawerItems.tryEmit(newHiddenDrawerItems)
         }
+
+        if (navigation.showBottomBar.value != syncedSettingsInternal.navigation.showBottomBar) {
+            navigation.showBottomBar.tryEmit(syncedSettingsInternal.navigation.showBottomBar)
+        }
     }
 
     fun dontTranslateFromFilteredBySpokenLanguages(): Set<String> = languages.dontTranslateFrom.value - getLanguagesSpokenByUser()
@@ -365,6 +371,8 @@ class AccountNavigationPreferences(
     val bottomBarItems: MutableStateFlow<List<BottomBarEntry>>,
     /** Drawer rows switched off by the user. Empty = the stock drawer; see DrawerItemVisibility. */
     val hiddenDrawerItems: MutableStateFlow<Set<NavBarItem>>,
+    /** Balash: whether the floating bottom bar is pinned. */
+    val showBottomBar: MutableStateFlow<Boolean>,
 )
 
 @Stable
